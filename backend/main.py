@@ -36,7 +36,6 @@ logging.basicConfig(
 )
 
 logger = logging.getLogger("leuknet")
-
 cfg = get_settings()
 
 
@@ -49,14 +48,12 @@ async def lifespan(app: FastAPI):
 
     logger.info("Starting LeukNet API...")
 
-    # Initialize model state immediately
     app.state.ml = None
 
     # Initialize database
     try:
         Base.metadata.create_all(bind=engine)
         logger.info("Database tables initialized.")
-
     except Exception:
         logger.exception("Database initialization failed.")
 
@@ -67,7 +64,6 @@ async def lifespan(app: FastAPI):
                 ensure_user(db, cfg.admin_email, cfg.admin_password)
 
             logger.info("Administrator account initialized.")
-
         except Exception:
             logger.exception("Administrator initialization failed.")
 
@@ -86,7 +82,6 @@ async def lifespan(app: FastAPI):
 
         if app.state.ml.ready:
             logger.info("LeukNet model loaded successfully.")
-
         else:
             logger.error(
                 "LeukNet model failed to load: %s",
@@ -103,7 +98,6 @@ async def lifespan(app: FastAPI):
     try:
         if app.state.ml is not None:
             reports.set_model_info(app.state.ml.info)
-
     except Exception:
         logger.exception("Could not update report model information.")
 
@@ -118,7 +112,7 @@ async def lifespan(app: FastAPI):
 # FastAPI application
 # --------------------------------------------------
 
-app = FastAPI(
+api = FastAPI(
     title="LeukNet API",
     description="LeukNet blood-cell classification API",
     version="2.1.0",
@@ -127,26 +121,11 @@ app = FastAPI(
 
 
 # --------------------------------------------------
-# CORS configuration
-# --------------------------------------------------
-
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=[
-        "https://main.lofoga02.workers.dev",
-    ],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
-# --------------------------------------------------
 # Public routers
 # --------------------------------------------------
 
-app.include_router(auth.router, prefix="/api")
-app.include_router(verify.router, prefix="/api")
+api.include_router(auth.router, prefix="/api")
+api.include_router(verify.router, prefix="/api")
 
 
 # --------------------------------------------------
@@ -162,7 +141,7 @@ protected_routers = [
 ]
 
 for router in protected_routers:
-    app.include_router(
+    api.include_router(
         router,
         prefix="/api",
         dependencies=[Depends(current_user)],
@@ -173,12 +152,12 @@ for router in protected_routers:
 # Health checks
 # --------------------------------------------------
 
-@app.get("/api/health", tags=["meta"])
-@app.get("/health", tags=["meta"])
-@app.get("/healthz", tags=["meta"])
+@api.get("/api/health", tags=["meta"])
+@api.get("/health", tags=["meta"])
+@api.get("/healthz", tags=["meta"])
 def health():
 
-    ml = getattr(app.state, "ml", None)
+    ml = getattr(api.state, "ml", None)
 
     if ml is None:
         return {
@@ -204,7 +183,7 @@ def health():
 # Root endpoint
 # --------------------------------------------------
 
-@app.get("/", tags=["meta"])
+@api.get("/", tags=["meta"])
 def root():
 
     return {
@@ -215,3 +194,18 @@ def root():
         "health": "/api/health",
         "health_alternative": "/health",
     }
+
+
+# --------------------------------------------------
+# CORS - wrap the complete application
+# --------------------------------------------------
+
+app = CORSMiddleware(
+    app=api,
+    allow_origins=[
+        "https://main.lofoga02.workers.dev",
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
