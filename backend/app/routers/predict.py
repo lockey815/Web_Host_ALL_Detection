@@ -1,9 +1,18 @@
 
 import logging
+import math
 import os
 from datetime import datetime, timedelta, timezone
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
+from fastapi import (
+    APIRouter,
+    Depends,
+    File,
+    Form,
+    HTTPException,
+    Request,
+    UploadFile,
+)
 from sqlalchemy import delete
 from sqlalchemy.orm import Session
 
@@ -33,14 +42,19 @@ _gatekeeper = None
 _gatekeeper_load_attempted = False
 
 
+def gatekeeper_enabled():
+    return os.getenv(
+        "GATEKEEPER_ENABLED", "false"
+    ).strip().lower() == "true"
+
+
 def get_gatekeeper():
     """
-    Load the optional gatekeeper once.
-    If loading fails, disable it without affecting LeukNet.
+    Load Gatekeeper once.
     """
     global _gatekeeper, _gatekeeper_load_attempted
 
-    if os.getenv("GATEKEEPER_ENABLED", "false").lower() != "true":
+    if not gatekeeper_enabled():
         return None
 
     if _gatekeeper_load_attempted:
@@ -52,45 +66,117 @@ def get_gatekeeper():
         service = GatekeeperService()
         service.load()
 
-        if getattr(service, "ready", False):
+        if service.ready:
             _gatekeeper = service
-            log.info("Gatekeeper loaded successfully.")
+
+            log.info(
+                "Gatekeeper loaded successfully."
+            )
         else:
-            log.warning("Gatekeeper is unavailable. Continuing with LeukNet only.")
+            log.error(
+                "Gatekeeper failed to initialize: %s",
+                service.error,
+            )
 
     except Exception:
         _gatekeeper = None
-        log.exception("Gatekeeper failed to load. Continuing with LeukNet only.")
+        log.exception(
+            "Gatekeeper initialization failed."
+        )
 
     return _gatekeeper
 
 
 def screen_with_gatekeeper(image, filename):
     """
-    Advisory-only screening.
-    Never blocks or replaces the existing LeukNet classifier.
+    Enforce blood-smear screening before LeukNet classification.
+
+    Images above the anomaly threshold are rejected.
+    Gatekeeper failures do not silently bypass screening.
     """
+
+    if not gatekeeper_enabled():
+        return None
+
     if image is None:
-        return
+        raise HTTPException(
+            status_code=422,
+            detail=(
+                f"Could not decode '{filename}'. "
+                "Please upload a valid microscope image."
+            ),
+        )
 
     gatekeeper = get_gatekeeper()
 
     if gatekeeper is None:
-        return
+        raise HTTPException(
+            status_code=503,
+            detail=(
+                "Blood-smear image screening is currently "
+                "unavailable. Your image was not classified. "
+                "Please try again later."
+            ),
+        )
 
     try:
         result = gatekeeper.evaluate(image)
+
+        score = float(result["anomaly_score"])
+        threshold = float(result["threshold"])
+
+        if not math.isfinite(score) or not math.isfinite(threshold):
+            raise ValueError(
+                "Gatekeeper returned an invalid score or threshold."
+            )
+
         log.info(
-            "Gatekeeper screening for %s: %s",
+            "Gatekeeper result | file=%s | score=%.4f | "
+            "threshold=%.4f",
             filename,
-            result,
+            score,
+            threshold,
         )
 
-    except Exception:
-        log.exception(
-            "Gatekeeper screening failed for %s. Continuing with LeukNet.",
+        if score > threshold:
+            log.warning(
+                "Image rejected by Gatekeeper: %s",
+                filename,
+            )
+
+            raise HTTPException(
+                status_code=422,
+                detail=(
+                    f"'{filename}' does not appear to be "
+                    "a blood-smear microscope image. "
+                    "Please upload a valid blood-smear image."
+                ),
+            )
+
+        log.info(
+            "Image accepted by Gatekeeper: %s",
             filename,
         )
+
+        return result
+
+    except HTTPException:
+        raise
+
+    except Exception as exc:
+        log.exception(
+            "Gatekeeper screening failed for %s.",
+            filename,
+        )
+
+        raise HTTPException(
+            status_code=503,
+            detail=(
+                "Image screening failed. "
+                "The image was not classified. "
+                "Please try again later."
+            ),
+        ) from exc
 
 
 def get_session_or_404(
@@ -98,12 +184,17 @@ def get_session_or_404(
     session_id: str,
     user: User,
 ) -> AnalysisSession:
-    sess = db.get(AnalysisSession, session_id)
+
+    sess = db.get(
+        AnalysisSession,
+        session_id,
+    )
 
     if sess is None or sess.user_id != user.id:
         raise HTTPException(
             404,
-            "Analysis session not found (it may have expired). Start a new session.",
+            "Analysis session not found "
+            "(it may have expired). Start a new session.",
         )
 
     return sess
@@ -113,41 +204,62 @@ def session_aggregate(
     sess: AnalysisSession,
     with_template: bool = True,
 ) -> Aggregate:
+
     s = get_settings()
-    agg = aggregate(sess.findings, s)
+
+    agg = aggregate(
+        sess.findings,
+        s,
+    )
 
     summary = sess.summary or (
-        template_summary(agg, s) if with_template else ""
+        template_summary(agg, s)
+        if with_template
+        else ""
     )
 
     return Aggregate(
         **agg,
         summary=summary,
-        summary_source=sess.summary_source or ("template" if summary else ""),
+        summary_source=(
+            sess.summary_source
+            or ("template" if summary else "")
+        ),
     )
 
 
-@router.post("/predict", response_model=PredictionOut)
+@router.post(
+    "/predict",
+    response_model=PredictionOut,
+)
 def predict(
     request: Request,
     files: list[UploadFile] = File(
         ...,
-        description="Blood smear images (JPEG/PNG/WEBP/BMP/TIFF) or PDFs",
+        description=(
+            "Blood-smear microscope images "
+            "(JPEG/PNG/WEBP/BMP/TIFF) or PDFs"
+        ),
     ),
     session_id: str | None = Form(
         None,
-        description="Add these samples to an existing analysis session",
+        description=(
+            "Add these samples to an existing analysis session"
+        ),
     ),
     db: Session = Depends(get_db),
     user: User = Depends(current_user),
 ):
-    """
-    Analyse samples and keep the results in a server-side session.
 
-    The gatekeeper performs optional advisory screening.
-    LeukNet remains responsible for the actual classification.
-    Nothing is saved as a report until the user reviews the results.
     """
+    Screen uploads with Gatekeeper before LeukNet classification.
+    Store successful analyses in a server-side session.
+    """
+
+    log.info(
+        "Prediction request received: %d file(s).",
+        len(files),
+    )
 
     s = get_settings()
     ml = request.app.state.ml
@@ -159,17 +271,33 @@ def predict(
         )
 
     if not files:
-        raise HTTPException(400, "No files uploaded")
+        raise HTTPException(
+            400,
+            "No files uploaded.",
+        )
 
     if len(files) > s.max_files_per_request:
         raise HTTPException(
             413,
-            f"A maximum of {s.max_files_per_request} files is allowed per request",
+            (
+                f"A maximum of {s.max_files_per_request} "
+                "files is allowed per request."
+            ),
         )
 
-    # Remove abandoned drafts.
-    cutoff = datetime.now(timezone.utc) - timedelta(
-        hours=s.session_ttl_hours
+    # Initialize Gatekeeper before processing uploads.
+    if gatekeeper_enabled():
+        if get_gatekeeper() is None:
+            raise HTTPException(
+                503,
+                "Gatekeeper is enabled but unavailable. "
+                "No images were classified.",
+            )
+
+    # Remove abandoned analysis drafts.
+    cutoff = (
+        datetime.now(timezone.utc)
+        - timedelta(hours=s.session_ttl_hours)
     )
 
     db.execute(
@@ -177,17 +305,27 @@ def predict(
             AnalysisSession.created_at < cutoff
         )
     )
+
     db.commit()
 
     sess = (
-        get_session_or_404(db, session_id, user)
+        get_session_or_404(
+            db,
+            session_id,
+            user,
+        )
         if session_id
         else None
     )
 
-    existing = len(sess.findings) if sess else 0
+    existing = (
+        len(sess.findings)
+        if sess
+        else 0
+    )
 
     limit = s.max_upload_mb * 1024 * 1024
+
     analyses = []
 
     for f in files:
@@ -195,8 +333,11 @@ def predict(
         if f.content_type not in ALLOWED_TYPES:
             raise HTTPException(
                 415,
-                f"'{f.filename}': unsupported type {f.content_type}. "
-                "Use JPEG, PNG, WEBP, BMP, TIFF or PDF.",
+                (
+                    f"'{f.filename}': unsupported type "
+                    f"{f.content_type}. Use JPEG, PNG, "
+                    "WEBP, BMP, TIFF or PDF."
+                ),
             )
 
         raw = f.file.read(limit + 1)
@@ -204,7 +345,10 @@ def predict(
         if len(raw) > limit:
             raise HTTPException(
                 413,
-                f"'{f.filename}' exceeds {s.max_upload_mb} MB",
+                (
+                    f"'{f.filename}' exceeds "
+                    f"{s.max_upload_mb} MB."
+                ),
             )
 
         expanded_images = ml.expand_upload(
@@ -213,21 +357,46 @@ def predict(
             f.content_type,
         )
 
+        if not expanded_images:
+            raise HTTPException(
+                422,
+                (
+                    f"Could not extract an image from "
+                    f"'{f.filename}'."
+                ),
+            )
+
         for name, img, err in expanded_images:
 
-            # Optional gatekeeper screening.
-            # Any gatekeeper failure is isolated from LeukNet.
-            screen_with_gatekeeper(img, name)
+            # Screen successfully decoded images first.
+            if img is not None:
+                screen_with_gatekeeper(
+                    img,
+                    name,
+                )
 
-            # Existing LeukNet classifier remains unchanged.
+            elif gatekeeper_enabled() and not err:
+                raise HTTPException(
+                    422,
+                    f"Could not decode image '{name}'.",
+                )
+
+            # Only accepted images reach LeukNet.
             analyses.append(
-                ml.analyze_image(name, img, err)
+                ml.analyze_image(
+                    name,
+                    img,
+                    err,
+                )
             )
 
     if existing + len(analyses) > s.max_samples_per_session:
         raise HTTPException(
             413,
-            f"A session can hold at most {s.max_samples_per_session} samples",
+            (
+                f"A session can hold at most "
+                f"{s.max_samples_per_session} samples."
+            ),
         )
 
     findings = [
@@ -236,18 +405,23 @@ def predict(
     ]
 
     stored = [
-        f.model_dump(exclude={"original_image"})
+        f.model_dump(
+            exclude={"original_image"}
+        )
         for f in findings
     ]
 
     if sess is None:
+
         sess = AnalysisSession(
             user_id=user.id,
             findings=stored,
         )
+
         db.add(sess)
 
     else:
+
         sess.findings = [
             *sess.findings,
             *stored,
@@ -258,6 +432,13 @@ def predict(
 
     db.commit()
     db.refresh(sess)
+
+    log.info(
+        "Prediction completed successfully. "
+        "Session=%s, samples=%d",
+        sess.id,
+        len(findings),
+    )
 
     return PredictionOut(
         session_id=sess.id,
