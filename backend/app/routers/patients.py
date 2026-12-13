@@ -10,14 +10,7 @@ import os
 
 from ..gatekeeper import GatekeeperService
 router = APIRouter(prefix="/patients", tags=["patients"])
-import logging
-import os
 
-from ..gatekeeper import GatekeeperService
-
-log = logging.getLogger("leuknet.predict")
-
-_gatekeeper = None
 
 
 def get_gatekeeper():
