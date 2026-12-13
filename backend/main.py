@@ -130,12 +130,13 @@ app = FastAPI(
 # CORS configuration
 # --------------------------------------------------
 
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
         "https://main-6x0.pages.dev",
+        "https://main.lofoga02.workers.dev",
     ],
-    allow_origin_regex=r"^https://([a-zA-Z0-9-]+\.)?main-6x0\.pages\.dev$",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
