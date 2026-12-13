@@ -5,9 +5,25 @@ from sqlalchemy.orm import Session
 from ..database import get_db
 from ..models import Patient
 from ..schemas import PatientCreate, PatientOut, PatientUpdate
+import logging
+import os
 
+from ..gatekeeper import GatekeeperService
 router = APIRouter(prefix="/patients", tags=["patients"])
 
+
+
+def get_gatekeeper():
+    global _gatekeeper
+
+    if os.getenv("GATEKEEPER_ENABLED", "false").lower() != "true":
+        return None
+
+    if _gatekeeper is None:
+        _gatekeeper = GatekeeperService()
+        _gatekeeper.load()
+
+    return _gatekeeper
 
 def _get_or_404(db: Session, patient_id: str) -> Patient:
     p = db.get(Patient, patient_id)
