@@ -5,7 +5,10 @@ from sqlalchemy.orm import Session
 from ..database import get_db
 from ..models import Patient
 from ..schemas import PatientCreate, PatientOut, PatientUpdate
+import logging
+import os
 
+from ..gatekeeper import GatekeeperService
 router = APIRouter(prefix="/patients", tags=["patients"])
 
 
