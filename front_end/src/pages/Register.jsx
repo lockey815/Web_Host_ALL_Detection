@@ -1,4 +1,4 @@
-
+```jsx
 import { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
@@ -49,9 +49,17 @@ export default function Register() {
         onSubmit={submit}
         style={{ textAlign: "left" }}
       >
-        <div style={{ textAlign: "center", fontSize: "2.4rem" }}>🩸</div>
+        <div style={{ textAlign: "center", fontSize: "2.4rem" }}>
+          🔬
+        </div>
 
-        <h1 style={{ textAlign: "center" }}>Create LeukNet Account</h1>
+        <h1 style={{ textAlign: "center" }}>
+          Create ALL-Screen Account
+        </h1>
+
+        <p className="muted small" style={{ textAlign: "center" }}>
+          Blood Smear Screening Platform
+        </p>
 
         {error && <div className="alert error">{error}</div>}
 
@@ -100,7 +108,12 @@ export default function Register() {
         <p className="small" style={{ textAlign: "center", marginTop: "1rem" }}>
           Already have an account? <Link to="/login">Sign in</Link>
         </p>
+
+        <p className="small" style={{ textAlign: "center" }}>
+          <Link to="/">← Back to ALL-Screen</Link>
+        </p>
       </form>
     </div>
   );
 }
+```
