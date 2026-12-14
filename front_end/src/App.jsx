@@ -1,6 +1,16 @@
-import { Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
+```jsx
+import { useEffect } from "react";
+import {
+  Navigate,
+  Outlet,
+  Route,
+  Routes,
+  useLocation
+} from "react-router-dom";
+
 import Layout from "./components/Layout.jsx";
 import { useAuth } from "./context/AuthContext.jsx";
+
 import About from "./pages/About.jsx";
 import Assistant from "./pages/Assistant.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
@@ -16,20 +26,29 @@ import Register from "./pages/Register.jsx";
 function RequireAuth() {
   const { isAuthed } = useAuth();
   const loc = useLocation();
-  return isAuthed ? <Outlet /> : <Navigate to="/login" replace state={{ from: loc.pathname }} />;
+
+  return isAuthed
+    ? <Outlet />
+    : <Navigate to="/login" replace state={{ from: loc.pathname }} />;
 }
 
 export default function App() {
+  const location = useLocation();
+
+  useEffect(() => {
+    document.title = "ALL-Screen | Blood Smear Screening Platform";
+  }, [location.pathname]);
+
   return (
     <Routes>
-     {/* Public pages */}
-<Route path="/" element={<Welcome />} />
-<Route path="/about" element={<About />} />
-<Route path="/login" element={<Login />} />
-<Route path="/register" element={<Register />} />
-<Route path="/verify/:token" element={<Verify />} />
+      {/* Public pages */}
+      <Route path="/" element={<Welcome />} />
+      <Route path="/about" element={<About />} />
+      <Route path="/login" element={<Login />} />
+      <Route path="/register" element={<Register />} />
+      <Route path="/verify/:token" element={<Verify />} />
 
-      {/* Signed-in area */}
+      {/* Authenticated pages */}
       <Route element={<RequireAuth />}>
         <Route element={<Layout />}>
           <Route path="/dashboard" element={<Dashboard />} />
@@ -40,7 +59,10 @@ export default function App() {
           <Route path="/settings" element={<Settings />} />
         </Route>
       </Route>
+
+      {/* Unknown routes */}
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
 }
+```
