@@ -1,7 +1,10 @@
 import axios from "axios";
 
+const isVercelHosted = window.location.hostname.endsWith(".vercel.app");
 const root = (
-  import.meta.env.VITE_API_URL || "https://main-yjzb.onrender.com"
+  isVercelHosted
+    ? ""
+    : import.meta.env.VITE_API_URL || "https://main-yjzb.onrender.com"
 ).replace(/\/+$/, "");
 const TOKEN_KEY = "leuknet_token";
 
