@@ -66,6 +66,6 @@ function App() {
     </Routes>
   );
 }
-
+console.log("ALL-SCREEN FULL APP LOADED");
 export default App;
 ```
