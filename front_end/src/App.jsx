@@ -1,46 +1,29 @@
 ```jsx
 import { useEffect } from "react";
-import {
-  Navigate,
-  Outlet,
-  Route,
-  Routes,
-  useLocation,
-} from "react-router-dom";
+import { Routes, Route, Navigate, Outlet, useLocation } from "react-router-dom";
 
 import Layout from "./components/Layout.jsx";
 import { useAuth } from "./context/AuthContext.jsx";
 
-import About from "./pages/About.jsx";
-import Assistant from "./pages/Assistant.jsx";
-import Dashboard from "./pages/Dashboard.jsx";
-import Login from "./pages/Login.jsx";
-import PatientRegister from "./pages/PatientRegister.jsx";
-import ReportPage from "./pages/ReportPage.jsx";
-import ReportsManager from "./pages/ReportsManager.jsx";
-import Settings from "./pages/Settings.jsx";
-import Verify from "./pages/Verify.jsx";
 import Welcome from "./pages/Welcome.jsx";
+import About from "./pages/About.jsx";
+import Login from "./pages/Login.jsx";
 import Register from "./pages/Register.jsx";
+import Verify from "./pages/Verify.jsx";
+import Dashboard from "./pages/Dashboard.jsx";
+import PatientRegister from "./pages/PatientRegister.jsx";
+import Assistant from "./pages/Assistant.jsx";
+import ReportsManager from "./pages/ReportsManager.jsx";
+import ReportPage from "./pages/ReportPage.jsx";
+import Settings from "./pages/Settings.jsx";
 
 function RequireAuth() {
   const { isAuthed } = useAuth();
-  const location = useLocation();
 
-  if (!isAuthed) {
-    return (
-      <Navigate
-        to="/login"
-        replace
-        state={{ from: location }}
-      />
-    );
-  }
-
-  return <Outlet />;
+  return isAuthed ? <Outlet /> : <Navigate to="/login" replace />;
 }
 
-export default function App() {
+function App() {
   const location = useLocation();
 
   useEffect(() => {
@@ -70,4 +53,6 @@ export default function App() {
     </Routes>
   );
 }
+
+export default App;
 ```
