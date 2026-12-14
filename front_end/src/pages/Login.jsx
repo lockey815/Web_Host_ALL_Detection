@@ -1,4 +1,4 @@
-
+```jsx
 import { useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
@@ -35,36 +35,69 @@ export default function Login() {
 
   return (
     <div className="hero">
-      <form className="card login-card" onSubmit={submit} style={{ textAlign: "left" }}>
-        <div style={{ textAlign: "center", fontSize: "2.4rem" }}>🩸</div>
-        <h1 style={{ textAlign: "center" }}>Sign in to LeukNet</h1>
+      <form
+        className="card login-card"
+        onSubmit={submit}
+        style={{ textAlign: "left" }}
+      >
+        <div style={{ textAlign: "center", fontSize: "2.4rem" }}>
+          🔬
+        </div>
+
+        <h1 style={{ textAlign: "center" }}>
+          Sign in to ALL-Screen
+        </h1>
+
+        <p className="muted small" style={{ textAlign: "center" }}>
+          Blood Smear Screening Platform
+        </p>
 
         {error && <div className="alert error">{error}</div>}
 
         <div style={{ marginBottom: ".8rem" }}>
           <label>Email</label>
-          <input type="email" autoComplete="username" required value={email}
-            onChange={(e) => setEmail(e.target.value)} />
+          <input
+            type="email"
+            autoComplete="username"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
         </div>
 
         <div style={{ marginBottom: "1rem" }}>
           <label>Password</label>
-          <input type="password" autoComplete="current-password" required value={password}
-            onChange={(e) => setPassword(e.target.value)} />
+          <input
+            type="password"
+            autoComplete="current-password"
+            required
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
         </div>
 
-        <button className="btn primary" style={{ width: "100%", justifyContent: "center" }} disabled={busy}>
+        <button
+          className="btn primary"
+          style={{ width: "100%", justifyContent: "center" }}
+          disabled={busy}
+        >
           {busy ? "Signing in..." : "Sign in"}
         </button>
 
-        <p className="small" style={{ textAlign: "center", marginTop: "1rem" }}>
-          Don't have an account? <Link to="/register">Create account</Link>
+        <p
+          className="small"
+          style={{ textAlign: "center", marginTop: "1rem" }}
+        >
+          Don't have an account?{" "}
+          <Link to="/register">Create account</Link>
         </p>
 
         <p className="small" style={{ textAlign: "center" }}>
-          <Link to="/">← Back</Link> · <Link to="/about">About</Link>
+          <Link to="/">← Back</Link> ·{" "}
+          <Link to="/about">About ALL-Screen</Link>
         </p>
       </form>
     </div>
   );
 }
+```
