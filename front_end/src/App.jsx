@@ -5,7 +5,7 @@ import {
   Outlet,
   Route,
   Routes,
-  useLocation
+  useLocation,
 } from "react-router-dom";
 
 import Layout from "./components/Layout.jsx";
@@ -25,11 +25,19 @@ import Register from "./pages/Register.jsx";
 
 function RequireAuth() {
   const { isAuthed } = useAuth();
-  const loc = useLocation();
+  const location = useLocation();
 
-  return isAuthed
-    ? <Outlet />
-    : <Navigate to="/login" replace state={{ from: loc.pathname }} />;
+  if (!isAuthed) {
+    return (
+      <Navigate
+        to="/login"
+        replace
+        state={{ from: location }}
+      />
+    );
+  }
+
+  return <Outlet />;
 }
 
 export default function App() {
@@ -41,14 +49,12 @@ export default function App() {
 
   return (
     <Routes>
-      {/* Public pages */}
       <Route path="/" element={<Welcome />} />
       <Route path="/about" element={<About />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
       <Route path="/verify/:token" element={<Verify />} />
 
-      {/* Authenticated pages */}
       <Route element={<RequireAuth />}>
         <Route element={<Layout />}>
           <Route path="/dashboard" element={<Dashboard />} />
@@ -60,7 +66,6 @@ export default function App() {
         </Route>
       </Route>
 
-      {/* Unknown routes */}
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
