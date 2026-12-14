@@ -1,4 +1,3 @@
-```jsx
 import { useEffect } from "react";
 import {
   Routes,
@@ -33,7 +32,7 @@ function RequireAuth() {
   return <Outlet />;
 }
 
-function App() {
+export default function App() {
   const location = useLocation();
 
   useEffect(() => {
@@ -66,6 +65,3 @@ function App() {
     </Routes>
   );
 }
-console.log("ALL-SCREEN FULL APP LOADED");
-export default App;
-```

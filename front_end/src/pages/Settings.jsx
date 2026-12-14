@@ -1,4 +1,3 @@
-```jsx
 import { useEffect, useState } from "react";
 import { useFacility } from "../context/SettingsContext.jsx";
 import { errorMessage, settingsApi } from "../services/api.js";
@@ -185,4 +184,3 @@ export default function Settings() {
     </>
   );
 }
-```

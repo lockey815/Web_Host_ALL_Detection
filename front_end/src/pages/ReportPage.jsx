@@ -1,4 +1,3 @@
-```jsx
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import ReportDocument, { printReport } from "../components/ReportDocument.jsx";
@@ -70,4 +69,3 @@ export default function ReportPage() {
     </>
   );
 }
-```

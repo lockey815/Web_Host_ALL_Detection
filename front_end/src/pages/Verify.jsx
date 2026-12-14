@@ -1,4 +1,3 @@
-```jsx
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { errorMessage, verifyApi } from "../services/api.js";
@@ -109,4 +108,3 @@ export default function Verify() {
     </div>
   );
 }
-```

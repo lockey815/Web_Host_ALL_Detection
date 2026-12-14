@@ -1,4 +1,3 @@
-```jsx
 import { resultTone } from "../utils.js";
 
 export default function ResultBadge({ result, blasts }) {
@@ -15,4 +14,3 @@ export default function ResultBadge({ result, blasts }) {
     </span>
   );
 }
-```

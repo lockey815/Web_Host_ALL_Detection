@@ -1,4 +1,3 @@
-```jsx
 import { useFacility } from "../context/SettingsContext.jsx";
 import { formatDate, resultTone } from "../utils.js";
 
@@ -162,4 +161,3 @@ export function printReport(report) {
   window.addEventListener("afterprint", restore);
   window.print();
 }
-```

@@ -1,4 +1,3 @@
-```javascript
 /** Backend timestamps are UTC; SQLite may drop the offset. */
 export function parseDate(s) {
   if (!s) return null;
@@ -71,4 +70,3 @@ export function downloadCsv(filename, rows) {
   a.remove();
   URL.revokeObjectURL(url);
 }
-```

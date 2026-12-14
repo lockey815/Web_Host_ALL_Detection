@@ -1,4 +1,3 @@
-```jsx
 import { useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
@@ -100,4 +99,3 @@ export default function Login() {
     </div>
   );
 }
-```
