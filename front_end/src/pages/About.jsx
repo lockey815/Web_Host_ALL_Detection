@@ -4,24 +4,104 @@ export default function About() {
   return (
     <div className="page-narrow">
       <p><Link to="/">← Back</Link></p>
-      <h1>About LeukNet</h1>
+
+      <h1>About ALL-Screen</h1>
+
       <p>
-        LeukNet is a convolutional neural network (ResNet50) that screens microscopic blood smear images for blast
-        cells, the immature white cells associated with acute lymphoblastic leukemia. This web platform wraps the
-        model with patient records, a review step, printable reports and QR-code verification.
+        ALL-Screen is a web-based platform designed to support the review of
+        microscopic blood smear images in the context of acute lymphoblastic
+        leukemia (ALL). It combines AI-assisted image classification with
+        patient records, screening review, printable reports and QR-code
+        verification.
       </p>
+
+      <p>
+        The current image-classification model identifies suspected blast
+        and non-blast regions. It is a preliminary screening component,
+        not a validated ALL-specific diagnostic model.
+      </p>
+
       <h2 style={{ marginTop: "1.4rem" }}>How it works</h2>
+
       <ol className="steps">
-        <li><div><strong>Sign in and register the patient.</strong><br /><span className="muted">Biodata is stored once and reused for every session.</span></div></li>
-        <li><div><strong>Drop the smear images into the LeukNet Assistant.</strong><br /><span className="muted">JPEG, PNG or PDF. Each sample is analysed individually and shown on its own card, with suspected blast regions marked.</span></div></li>
-        <li><div><strong>Review the results.</strong><br /><span className="muted">You see the blast total, foreign objects and a plain-language results report before anything is saved.</span></div></li>
-        <li><div><strong>Save, print or export.</strong><br /><span className="muted">Saved reports appear in the Reports Manager with Quick View, print and PDF export.</span></div></li>
-        <li><div><strong>Verify.</strong><br /><span className="muted">Every report carries a QR code that opens a page confirming it was issued by this system.</span></div></li>
+        <li>
+          <div>
+            <strong>Register the patient.</strong><br />
+            <span className="muted">
+              Enter patient information to associate screening sessions
+              and reports with the correct record.
+            </span>
+          </div>
+        </li>
+
+        <li>
+          <div>
+            <strong>Upload blood smear images.</strong><br />
+            <span className="muted">
+              Submit supported image files through the Slide Analysis
+              section for AI-assisted classification.
+            </span>
+          </div>
+        </li>
+
+        <li>
+          <div>
+            <strong>Review the analysis.</strong><br />
+            <span className="muted">
+              Examine the model output and any suspected blast regions.
+              Results should be reviewed by qualified laboratory personnel.
+            </span>
+          </div>
+        </li>
+
+        <li>
+          <div>
+            <strong>Save and generate reports.</strong><br />
+            <span className="muted">
+              Reviewed screening sessions can be saved and accessed
+              through the Screening Reports section.
+            </span>
+          </div>
+        </li>
+
+        <li>
+          <div>
+            <strong>Verify reports.</strong><br />
+            <span className="muted">
+              QR-code verification allows users to confirm that a report
+              was issued by this platform.
+            </span>
+          </div>
+        </li>
       </ol>
-      <h2 style={{ marginTop: "1.4rem" }}>Results you can get</h2>
-      <p><strong>Normal</strong> - no blast cells found. <strong>Blast cells detected (n)</strong> - n suspected blast regions need clinical review. <strong>Unknown</strong> - the image is blurred or is not a stained blood smear.</p>
-      <h2 style={{ marginTop: "1.4rem" }}>Limitations</h2>
-      <p className="muted">The model classifies image tiles; it does not segment individual cells, so counts are of suspected regions. Results are an aid for a qualified pathologist or hematologist and are not a diagnosis.</p>
+
+      <h2 style={{ marginTop: "1.4rem" }}>Understanding the results</h2>
+
+      <p>
+        <strong>Blast:</strong> The model identifies an image region as
+        potentially containing blast-like cells.
+      </p>
+      <p>
+        <strong>Non-blast:</strong> The model classifies the image region
+        as non-blast.
+      </p>
+      <p>
+        <strong>Uncertain or unsuitable image:</strong> The submitted image
+        may require image-quality review or further assessment.
+      </p>
+
+      <h2 style={{ marginTop: "1.4rem" }}>Important limitations</h2>
+
+      <p className="muted">
+        ALL-Screen is a screening-support platform, not a diagnostic tool.
+        Its current model has not been established as an ALL-specific
+        diagnostic system. A blast-like classification does not confirm
+        leukemia, and a non-blast classification does not exclude it.
+        Results must be interpreted by qualified healthcare professionals
+        alongside clinical findings and appropriate laboratory
+        investigations, which may include blood counts, expert blood-film
+        examination, flow cytometry and other confirmatory tests.
+      </p>
     </div>
   );
 }
