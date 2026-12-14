@@ -202,9 +202,11 @@ def root():
 
 app = CORSMiddleware(
     app=api,
-    allow_origins=[
-        "https://main.lofoga02.workers.dev",
-    ],
+    allow_origins=list(dict.fromkeys([
+        *cfg.origins,
+        "https://lockey815.github.io",
+        "https://web-host-all-detection.vercel.app",
+    ])),
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

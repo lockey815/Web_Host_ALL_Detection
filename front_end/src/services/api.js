@@ -1,6 +1,8 @@
 import axios from "axios";
 
-const root = (import.meta.env.VITE_API_URL || "http://localhost:8000").replace(/\/+$/, "");
+const root = (
+  import.meta.env.VITE_API_URL || "https://main-yjzb.onrender.com"
+).replace(/\/+$/, "");
 const TOKEN_KEY = "leuknet_token";
 
 export const tokenStore = {

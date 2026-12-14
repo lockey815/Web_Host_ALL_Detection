@@ -9,8 +9,12 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=BASE_DIR / ".env", extra="ignore", protected_namespaces=())
 
-    cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
-    frontend_url: str = "http://localhost:5173"
+    cors_origins: str = (
+        "http://localhost:5173,http://127.0.0.1:5173,"
+        "https://lockey815.github.io,https://web-host-all-detection.vercel.app,"
+        "https://main.lofoga02.workers.dev"
+    )
+    frontend_url: str = "https://lockey815.github.io/Web_Host_ALL_Detection"
     database_url: str = "sqlite:///./leuknet.db"
 
     # ---- auth (email + password accounts, as in the original LeukNet) ----
