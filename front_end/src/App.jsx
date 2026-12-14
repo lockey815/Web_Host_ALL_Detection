@@ -1,6 +1,12 @@
 ```jsx
 import { useEffect } from "react";
-import { Routes, Route, Navigate, Outlet, useLocation } from "react-router-dom";
+import {
+  Routes,
+  Route,
+  Navigate,
+  Outlet,
+  useLocation,
+} from "react-router-dom";
 
 import Layout from "./components/Layout.jsx";
 import { useAuth } from "./context/AuthContext.jsx";
@@ -20,7 +26,11 @@ import Settings from "./pages/Settings.jsx";
 function RequireAuth() {
   const { isAuthed } = useAuth();
 
-  return isAuthed ? <Outlet /> : <Navigate to="/login" replace />;
+  if (!isAuthed) {
+    return <Navigate to="/login" replace />;
+  }
+
+  return <Outlet />;
 }
 
 function App() {
@@ -32,12 +42,14 @@ function App() {
 
   return (
     <Routes>
+      {/* Public routes */}
       <Route path="/" element={<Welcome />} />
       <Route path="/about" element={<About />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
       <Route path="/verify/:token" element={<Verify />} />
 
+      {/* Protected routes */}
       <Route element={<RequireAuth />}>
         <Route element={<Layout />}>
           <Route path="/dashboard" element={<Dashboard />} />
@@ -49,6 +61,7 @@ function App() {
         </Route>
       </Route>
 
+      {/* Unknown routes */}
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
