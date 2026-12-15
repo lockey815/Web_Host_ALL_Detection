@@ -5,10 +5,10 @@ export default function About() {
     <div className="page-narrow">
       <p><Link to="/">← Back</Link></p>
 
-      <h1>About ALL-Screen</h1>
+      <h1>About M-Net</h1>
 
       <p>
-        ALL-Screen is a web-based platform designed to support the review of
+        M-Net is a web-based platform designed to support the review of
         microscopic blood smear images in the context of acute lymphoblastic
         leukemia (ALL). It combines AI-assisted image classification with
         patient records, screening review, printable reports and QR-code
@@ -93,7 +93,7 @@ export default function About() {
       <h2 style={{ marginTop: "1.4rem" }}>Important limitations</h2>
 
       <p className="muted">
-        ALL-Screen is a screening-support platform, not a diagnostic tool.
+        M-Net is a screening-support platform, not a diagnostic tool.
         Its current model has not been established as an ALL-specific
         diagnostic system. A blast-like classification does not confirm
         leukemia, and a non-blast classification does not exclude it.

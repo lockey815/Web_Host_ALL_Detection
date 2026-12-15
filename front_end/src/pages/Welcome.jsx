@@ -36,7 +36,7 @@ export default function Welcome() {
           fontSize: "clamp(2.4rem, 6vw, 3.5rem)",
           color: "var(--ink)"
         }}>
-          ALL-Screen
+          M-Net
         </h1>
 
         <h2 style={{
@@ -103,7 +103,7 @@ export default function Welcome() {
         </div>
 
         <p className="small muted" style={{ marginTop: "2rem" }}>
-          ALL-Screen is a research and screening-support platform.
+          M-Net is a research and screening-support platform.
           Its outputs are not a diagnosis of Acute Lymphoblastic
           Leukemia (ALL) and must be interpreted by qualified
           healthcare professionals alongside appropriate clinical

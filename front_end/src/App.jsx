@@ -36,7 +36,7 @@ export default function App() {
   const location = useLocation();
 
   useEffect(() => {
-    document.title = "ALL-Screen | Blood Smear Screening Platform";
+    document.title = "M-Net | Blood Smear Screening Platform";
   }, [location.pathname]);
 
   return (

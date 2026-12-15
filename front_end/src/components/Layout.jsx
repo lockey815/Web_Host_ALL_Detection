@@ -43,13 +43,13 @@ export default function Layout() {
         {/* Application identity */}
         <div className="brand">
           {settings.logo_data_url ? (
-            <img src={settings.logo_data_url} alt="ALL-Screen logo" />
+            <img src={settings.logo_data_url} alt="M-Net logo" />
           ) : (
             <div className="logo-fallback">🔬</div>
           )}
 
           <div>
-            <strong>ALL-Screen</strong>
+            <strong>M-Net</strong>
             <span>Blood Smear Screening</span>
           </div>
         </div>

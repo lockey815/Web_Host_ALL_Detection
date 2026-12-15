@@ -5,7 +5,7 @@ import { useAuth } from "./AuthContext.jsx";
 const Ctx = createContext(null);
 export const useFacility = () => useContext(Ctx);
 
-const FALLBACK = { facility_name: "LeukNet", address: "", contact: "", email: "", logo_data_url: "", report_footer: "" };
+const FALLBACK = { facility_name: "M-Net", address: "", contact: "", email: "", logo_data_url: "", report_footer: "" };
 
 export function SettingsProvider({ children }) {
   const { isAuthed } = useAuth();

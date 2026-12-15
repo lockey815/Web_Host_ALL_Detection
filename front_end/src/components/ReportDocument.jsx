@@ -36,7 +36,7 @@ export default function ReportDocument({ report }) {
       </header>
 
       <div className="report-title">
-        ALL-Screen Blood Smear Screening Report
+        M-Net Blood Smear Screening Report
       </div>
 
       <div className="report-cols">

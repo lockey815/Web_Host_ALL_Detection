@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 
-/** Client-side search + sort + paging, mirroring the "entries per page / Search / Showing x to y" tables of LeukNet. */
+/** Client-side search + sort + paging, mirroring the "entries per page / Search / Showing x to y" tables of M-Net. */
 export function useTable(rows, { searchKeys, initialSort }) {
   const [query, setQuery] = useState("");
   const [pageSize, setPageSize] = useState(10);

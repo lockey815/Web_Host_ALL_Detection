@@ -44,7 +44,7 @@ export function errorMessage(err) {
   if (Array.isArray(d)) return d.map((x) => `${(x.loc || []).slice(1).join(".")}: ${x.msg}`).join("; ");
   if (err?.code === "ECONNABORTED") return "The server took too long to respond. Please try again.";
   if (err?.message === "Network Error")
-    return "Cannot reach the LeukNet server. Check that the backend is running and VITE_API_URL / CORS are correct.";
+    return "Cannot reach the M-Net server. Check that the backend is running and VITE_API_URL / CORS are correct.";
   return err?.message || "Something went wrong";
 }
 
@@ -92,7 +92,7 @@ export const reportsApi = {
   /** Server-generated PDF, downloaded through the browser. */
   downloadPdf: async (id) => {
     const res = await http.get(`/reports/${id}/pdf`, { responseType: "blob" });
-    const name = /filename="?([^"]+)"?/.exec(res.headers["content-disposition"] || "")?.[1] || "LeukNet_Report.pdf";
+    const name = /filename="?([^"]+)"?/.exec(res.headers["content-disposition"] || "")?.[1] || "M-Net_Report.pdf";
     const url = URL.createObjectURL(res.data);
     const a = Object.assign(document.createElement("a"), { href: url, download: name });
     document.body.appendChild(a);

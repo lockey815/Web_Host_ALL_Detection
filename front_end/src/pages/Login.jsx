@@ -44,7 +44,7 @@ export default function Login() {
         </div>
 
         <h1 style={{ textAlign: "center" }}>
-          Sign in to ALL-Screen
+          Sign in to M-Net
         </h1>
 
         <p className="muted small" style={{ textAlign: "center" }}>
@@ -93,7 +93,7 @@ export default function Login() {
 
         <p className="small" style={{ textAlign: "center" }}>
           <Link to="/">← Back</Link> ·{" "}
-          <Link to="/about">About ALL-Screen</Link>
+          <Link to="/about">About M-Net</Link>
         </p>
       </form>
     </div>

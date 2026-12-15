@@ -64,7 +64,7 @@ export default function Settings() {
       setSettings(saved);
       setMsg({
         type: "success",
-        text: "Settings saved. New ALL-Screen reports will use these details.",
+        text: "Settings saved. New M-Net reports will use these details.",
       });
     } catch (err) {
       setMsg({ type: "error", text: errorMessage(err) });
@@ -78,7 +78,7 @@ export default function Settings() {
       <div className="page-head">
         <h1>Facility Settings</h1>
         <p className="muted">
-          Configure facility information displayed in ALL-Screen and on
+          Configure facility information displayed in M-Net and on
           generated screening reports.
         </p>
       </div>

@@ -51,7 +51,7 @@ export default function Dashboard() {
   return (
     <>
       <div className="page-head">
-        <h1>ALL-Screen Dashboard</h1>
+        <h1>M-Net Dashboard</h1>
         <p className="muted">
           {settings.facility_name} — AI-assisted blood smear image
           classification and screening support.
@@ -92,7 +92,7 @@ export default function Dashboard() {
       </div>
 
       <p className="muted small" style={{ marginTop: "1.5rem" }}>
-        Important: ALL-Screen is a screening-support platform, not an
+        Important: M-Net is a screening-support platform, not an
         ALL-specific diagnostic system. Model outputs require review by
         qualified healthcare professionals and appropriate confirmatory
         laboratory investigations.

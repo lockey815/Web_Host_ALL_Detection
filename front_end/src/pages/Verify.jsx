@@ -39,7 +39,7 @@ export default function Verify() {
             <h1>Report Not Found</h1>
             <p className="muted">
               This verification code does not match a report issued by
-              ALL-Screen. Check the code or contact the issuing facility.
+              M-Net. Check the code or contact the issuing facility.
             </p>
           </>
         )}
@@ -49,7 +49,7 @@ export default function Verify() {
             <div className="verify-icon">✅</div>
             <h1>Report Verified</h1>
             <p className="muted">
-              This report record is registered in ALL-Screen.
+              This report record is registered in M-Net.
               Issuing facility: <strong>{data.facility_name}</strong>
             </p>
 
@@ -94,7 +94,7 @@ export default function Verify() {
 
             <p className="small muted" style={{ textAlign: "left" }}>
               Verification confirms that this report record exists in
-              ALL-Screen. It does not independently validate the accuracy
+              M-Net. It does not independently validate the accuracy
               of the AI findings or establish a diagnosis of acute
               lymphoblastic leukaemia (ALL).
             </p>
@@ -102,7 +102,7 @@ export default function Verify() {
         )}
 
         <p className="small">
-          <Link to="/">ALL-Screen Home</Link>
+          <Link to="/">M-Net Home</Link>
         </p>
       </div>
     </div>

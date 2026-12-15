@@ -53,7 +53,7 @@ export default function Register() {
         </div>
 
         <h1 style={{ textAlign: "center" }}>
-          Create ALL-Screen Account
+          Create M-Net Account
         </h1>
 
         <p className="muted small" style={{ textAlign: "center" }}>
@@ -109,7 +109,7 @@ export default function Register() {
         </p>
 
         <p className="small" style={{ textAlign: "center" }}>
-          <Link to="/">← Back to ALL-Screen</Link>
+          <Link to="/">← Back to M-Net</Link>
         </p>
       </form>
     </div>
